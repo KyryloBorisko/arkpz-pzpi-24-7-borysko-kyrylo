@@ -1,0 +1,30 @@
+# IDE, virtual environments and generated files
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.idea/
+.vscode/
+node_modules/
+build/
+dist/
+.env
+.env.*
+!.env.example
+# Large/binary outputs should be submitted outside GitHub according to course instructions
+*.pdf
+*.docx
+*.zip
+*.exe
+*.dll
+*.so
+*.db
+*.sqlite3
+*.mp4
+*.mov
+*.png
+*.jpg
+*.jpeg
+*.bin
+*.elf
