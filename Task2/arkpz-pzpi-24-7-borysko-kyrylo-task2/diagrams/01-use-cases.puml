@@ -1,0 +1,101 @@
+@startuml
+' Джерело UTF-8; серверні вимоги ЛБ №2 реалізовані у редакції 0.6.
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 40
+title UML: прецеденти серверної частини (проєкт ЛБ №2)
+
+actor "Учасник господарства\n(admin або worker)" as Member
+actor "Адміністратор\nгосподарства" as Admin
+actor "IoT-станція ESP32" as Station
+actor "Android-клієнт\nвід імені учасника" as Android
+actor "Зовнішня LLM\n(майбутнє)" as LLM
+Admin --|> Member
+
+rectangle "Серверна частина" {
+  package "ЛБ №2: реалізовані сценарії API та зберігання" {
+    package "Реєстр і вхід" {
+    usecase "UC-01 Увійти до системи" as Login
+    usecase "UC-02 Переглянути реєстр\nі координати об'єктів" as ReadRegistry
+    usecase "UC-03 Вести реєстр\nпасовищ, поїлок, станцій" as WriteRegistry
+    usecase "UC-04 Зафіксувати\nпереміщення станції" as Deploy
+    }
+    package "Телеметрія" {
+    usecase "UC-05 Прийняти пакет\nвимірювань" as Ingest
+    usecase "UC-06 Перевірити повтори\nта незмінність показників" as Dedupe
+    usecase "UC-07 Переглянути сирі\nряди та останні виміри" as ReadMeasurements
+    usecase "UC-16 Перевірити Ed25519,\nстан ключа та історичний інтервал" as VerifyOrigin
+    usecase "UC-17 Відновити підписаний\nбуфер деактивованої станції" as Recovery
+    usecase "UC-18 Отримати нову телеметрію\nза ingest_revision (режим A25)" as TelemetryPull
+    }
+    package "Огляди та проблеми" {
+    usecase "UC-08 Записати / змінити\nдозволений польовий огляд" as Inspection
+    usecase "UC-09 Передати / переглянути\nфото огляду" as Photo
+    usecase "UC-10 Вести ручні проблеми\nта їх статуси" as Issue
+    usecase "UC-11 Зберегти історію\nзміни проблеми" as History
+    usecase "UC-12 Переглянути\nісторію проблем" as ReadHistory
+    }
+    package "Офлайн-синхронізація" {
+    usecase "UC-13 Синхронізувати\nвідкладені команди" as SyncPush
+    usecase "UC-14 Отримати зміни об'єктів\nта позначки вилучення (A46)" as SyncPull
+    }
+    usecase "UC-15 Перевірити суб'єкта,\nправа та господарство" as Access
+  }
+  package "ЛБ №3: поза поточним етапом" #EEEEEE {
+    usecase "Обчислити тенденції,\nаномалії та пріоритети" as Analytics
+    usecase "Сформувати LLM-план\nіз доказами" as Plan
+    usecase "Керувати користувачами,\nролями й токенами станцій" as Accounts
+    usecase "Керувати резервними копіями,\nімпортом/експортом і сертифікатами" as Operations
+  }
+}
+
+Member -right- Login
+Member -right- ReadRegistry
+Member -right- ReadMeasurements
+Member -right- Inspection
+Member -right- Photo
+Member -right- Issue
+Member -right- ReadHistory
+Admin -right- WriteRegistry
+Admin -right- Deploy
+Station -right- Ingest : HTTPS
+Android -right- Ingest : BLE-пакет через HTTPS
+Android -right- SyncPush
+Android -right- SyncPull
+Android -right- TelemetryPull
+Admin -right- Recovery
+
+Ingest ..> Dedupe : <<include>>
+Ingest ..> VerifyOrigin : <<include>>
+Recovery ..> Ingest : <<extend>>\n[recovery_mode=true]
+Issue ..> History : <<include>>
+
+Member -right- Analytics
+Member -right- Plan
+Plan -right- LLM
+Admin -right- Accounts
+Admin -right- Operations
+
+legend bottom
+  Реалізовано усі A01–A47; Android-клієнт — наступна лабораторна.
+  Веб та Android використовують спільний REST API.
+  БД — внутрішня частина сервера, не UML-актор.
+  UC-15 — передумова всіх захищених прецедентів; повторні стрілки згорнуті.
+  include/extend не задають часової послідовності.
+  Команда виконує дозволений сценарій огляду
+  або проблеми; перевіряє повтор та base_version.
+  Фото й телеметрія передаються окремо.
+
+  Людина: активне членство та роль.
+  Станція: окремий токен, лише власні виміри.
+  Android: права користувача та станції його господарства.
+  Деактивована станція: лише admin recovery з cutoff.
+  Відкликаний ключ: нове приймання заборонене.
+
+  Спільна верхня межа W, окремий курсор телеметрії.
+  Виміри не копіюються у farm_changes.
+  Дочитати всі (ingest_revision,id) перед завершенням W.
+endlegend
+@enduml

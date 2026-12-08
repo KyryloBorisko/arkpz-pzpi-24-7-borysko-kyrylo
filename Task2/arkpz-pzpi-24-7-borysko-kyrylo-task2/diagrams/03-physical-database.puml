@@ -1,0 +1,285 @@
+@startuml
+' Фізична модель PostgreSQL. Повні обмеження: 03-database-specification.md.
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+title Фізична структура PostgreSQL: 15 таблиць (проєкт)
+
+entity "farms" as farms {
+  * id : uuid <<PK>>
+  --
+  * name : varchar(160)
+  * timezone : varchar(64)
+  * sync_revision : bigint
+  * created_at : timestamptz
+}
+entity "users" as users {
+  * id : uuid <<PK>>
+  --
+  * email : varchar(254) <<UQ>>
+  * display_name : varchar(120)
+  * password_hash : text
+  * is_active : boolean
+  * locale : varchar(5)
+  * created_at : timestamptz
+}
+entity "farm_memberships" as farm_memberships {
+  * farm_id : uuid <<PK,FK>>
+  * user_id : uuid <<PK,FK>>
+  --
+  * role : varchar(16)
+  * is_active : boolean
+  * joined_at : timestamptz
+}
+entity "pastures" as pastures {
+  * id : uuid <<PK>>
+  --
+  * farm_id : uuid <<FK>>
+  * code : varchar(40)
+  * name : varchar(160)
+  area_m2 : numeric(14,2)
+  latitude : numeric(9,6)
+  longitude : numeric(9,6)
+  * version : bigint
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  archived_at : timestamptz
+}
+entity "water_points" as water_points {
+  * id : uuid <<PK>>
+  --
+  * farm_id : uuid <<FK>>
+  * pasture_id : uuid <<FK>>
+  * code : varchar(40)
+  * name : varchar(160)
+  capacity_l : numeric(12,3)
+  * latitude : numeric(9,6)
+  * longitude : numeric(9,6)
+  * version : bigint
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  archived_at : timestamptz
+}
+entity "stations" as stations {
+  * id : uuid <<PK>>
+  --
+  * farm_id : uuid <<FK>>
+  * hardware_uid : varchar(80) <<UQ>>
+  * code : varchar(40)
+  * name : varchar(160)
+  token_digest : char(64)
+  * public_key : bytea <<UQ>>
+  * is_active : boolean
+  deactivated_at : timestamptz
+  key_revoked_at : timestamptz
+  * version : bigint
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  archived_at : timestamptz
+}
+entity "station_deployments" as station_deployments {
+  * id : uuid <<PK>>
+  --
+  * farm_id : uuid <<FK>>
+  * station_id : uuid <<FK>>
+  * pasture_id : uuid <<FK>>
+  water_point_id : uuid <<FK>>
+  * starts_at : timestamptz
+  ends_at : timestamptz
+  * version : bigint
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "measurement_types" as measurement_types {
+  * code : varchar(32) <<PK>>
+  --
+  * unit : varchar(12)
+  * name_uk : varchar(80)
+  * name_en : varchar(80)
+}
+entity "measurements" as measurements {
+  * id : uuid <<PK>>
+  --
+  * farm_id : uuid <<FK>>
+  * station_id : uuid <<FK>>
+  * deployment_id : uuid <<FK>>
+  * metric_code : varchar(32) <<FK>>
+  * boot_id : uuid
+  * sample_seq : bigint
+  * value : numeric(9,3)
+  * measured_at : timestamptz
+  * received_at : timestamptz
+  * ingest_revision : bigint
+  * signature : bytea
+  * quality : varchar(12)
+  * time_quality : varchar(12)
+  * transport : varchar(12)
+  submitted_by : uuid <<FK>>
+}
+entity "inspections" as inspections {
+  * id : uuid <<PK>>
+  --
+  * farm_id : uuid <<FK>>
+  * pasture_id : uuid <<FK>>
+  water_point_id : uuid <<FK>>
+  * author_id : uuid <<FK>>
+  * occurred_at : timestamptz
+  * result : varchar(20)
+  comment : text
+  latitude : numeric(9,6)
+  longitude : numeric(9,6)
+  * version : bigint
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  deleted_at : timestamptz
+}
+entity "photos" as photos {
+  * id : uuid <<PK>>
+  --
+  * farm_id : uuid <<FK>>
+  * inspection_id : uuid <<FK>>
+  * uploaded_by : uuid <<FK>>
+  * storage_key : varchar(240) <<UQ>>
+  * mime_type : varchar(24)
+  * size_bytes : bigint
+  * sha256 : char(64)
+  captured_at : timestamptz
+  * upload_state : varchar(12)
+  * version : bigint
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  deleted_at : timestamptz
+}
+entity "issues" as issues {
+  * id : uuid <<PK>>
+  --
+  * farm_id : uuid <<FK>>
+  pasture_id : uuid <<FK>>
+  water_point_id : uuid <<FK>>
+  station_id : uuid <<FK>>
+  inspection_id : uuid <<FK>>
+  reported_by : uuid <<FK>>
+  * source : varchar(12)
+  * status : varchar(16)
+  * title : varchar(200)
+  description : text
+  * opened_at : timestamptz
+  resolved_at : timestamptz
+  * version : bigint
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  archived_at : timestamptz
+}
+entity "issue_events" as issue_events {
+  * id : uuid <<PK>>
+  --
+  * farm_id : uuid <<FK>>
+  * issue_id : uuid <<FK>>
+  actor_id : uuid <<FK>>
+  * event_kind : varchar(20)
+  old_status : varchar(16)
+  * new_status : varchar(16)
+  note : text
+  * created_at : timestamptz
+}
+entity "sync_operations" as sync_operations {
+  * farm_id : uuid <<PK,FK>>
+  * user_id : uuid <<PK,FK>>
+  * operation_id : uuid <<PK>>
+  --
+  * resource_type : varchar(32)
+  * resource_id : uuid
+  * payload_hash : char(64)
+  * http_status : smallint
+  * response_body : jsonb
+  * created_at : timestamptz
+}
+entity "farm_changes" as farm_changes {
+  * farm_id : uuid <<PK,FK>>
+  * revision : bigint <<PK>>
+  --
+  * resource_type : varchar(32)
+  * resource_id : uuid
+  * operation : varchar(8)
+  * payload : jsonb
+  actor_user_id : uuid <<FK>>
+  actor_station_id : uuid <<FK>>
+  * created_at : timestamptz
+}
+
+farms ||--o{ farm_memberships
+users ||--o{ farm_memberships
+farms ||--o{ pastures
+farms ||--o{ water_points
+farms ||--o{ stations
+farms ||--o{ station_deployments
+farms ||--o{ measurements
+farms ||--o{ inspections
+farms ||--o{ photos
+farms ||--o{ issues
+farms ||--o{ issue_events
+farms ||--o{ sync_operations
+farms ||--o{ farm_changes
+pastures ||--o{ water_points
+pastures ||--o{ station_deployments
+water_points |o--o{ station_deployments
+stations ||--o{ station_deployments
+station_deployments ||--o{ measurements
+stations ||--o{ measurements
+measurement_types ||--o{ measurements
+farm_memberships |o--o{ measurements
+pastures ||--o{ inspections
+water_points |o--o{ inspections
+farm_memberships ||--o{ inspections
+inspections ||--o{ photos
+farm_memberships ||--o{ photos
+pastures |o--o{ issues
+water_points |o--o{ issues
+stations |o--o{ issues
+inspections |o--o{ issues
+farm_memberships |o--o{ issues
+issues ||--o{ issue_events
+farm_memberships |o--o{ issue_events
+farm_memberships ||--o{ sync_operations
+farm_memberships |o--o{ farm_changes
+stations |o--o{ farm_changes
+
+note bottom of measurements
+  UQ(station_id,boot_id,sample_seq,metric_code)
+  Складений FK(farm_id,station_id,deployment_id)
+  CHECK діапазонів, якості та каналу передавання
+  Індекси за станцією, величиною та measured_at
+  Індекс (farm_id,ingest_revision,id) для Android
+  Підпис Ed25519 — 64 байти; перевіряє сервіс
+end note
+note bottom of station_deployments
+  EXCLUDE: станція + перетин інтервалу [starts_at,ends_at)
+  Обов'язкове btree_gist до створення EXCLUDE.
+  Поїлка пов'язана складеним FK з тим самим пасовищем.
+end note
+note bottom of issues
+  CHECK рівно однієї цілі з трьох
+  CHECK узгодженості status/resolved_at
+  Історія змін — issue_events
+end note
+note bottom of farm_changes
+  PK(farm_id,revision)
+  Ревізії розподіляє транзакція під блокуванням farms.
+  resource_id — типізоване посилання сервісу, не FK.
+  Телеметрія не копіюється; measurements має ingest_revision.
+end note
+note bottom of stations
+  public_key: 32 байти, незмінний, UNIQUE
+  deactivated_at: cutoff штатного admin recovery
+  key_revoked_at: заборона нових даних навіть із минулим часом
+end note
+legend bottom
+  * — NOT NULL; поле без * — NULL дозволений.
+  PK / FK / UQ — первинний / зовнішній / унікальний ключ.
+  FK предметних записів включають farm_id, хоча лінія показує таблицю.
+  UQ(farm_id,id) та UQ(farm_id,code) — за специфікацією.
+  Усі FK: ON DELETE RESTRICT, ON UPDATE RESTRICT.
+  Повні CHECK, defaults, складені ключі та індекси:
+  03-database-specification.md (нормативне джерело).
+endlegend
+@enduml

@@ -1,0 +1,16 @@
+.venv/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+!.env.example
+postgres-data/
+photos/
+*.log
+*.pem
+*.key
+.certs/
+.audit-local/

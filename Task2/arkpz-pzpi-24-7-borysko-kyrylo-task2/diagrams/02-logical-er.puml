@@ -1,0 +1,122 @@
+@startuml
+' Логічна модель: сутності, смисл зв'язків і кратність; без SQL-типів.
+hide circle
+skinparam linetype polyline
+skinparam nodesep 65
+skinparam ranksep 70
+skinparam shadowing false
+title Логічна ER-модель: 15 сутностей
+
+entity "Господарство" as farms {
+  Ідентичність господарства
+  Назва та часовий пояс
+}
+entity "Користувач" as users {
+  Ідентичність користувача
+  Логін і стан облікового запису
+}
+entity "Участь у господарстві" as farm_memberships {
+  Господарство + користувач
+  Роль та чинність участі
+}
+entity "Пасовище" as pastures {
+  Код і назва
+  Площа та опорна точка
+}
+entity "Поїлка" as water_points {
+  Код, місце та місткість
+}
+entity "Польова станція" as stations {
+  Апаратна ідентичність
+  Відкритий ключ і стан довіри
+  Відсічення штатної деактивації
+}
+entity "Історичне розміщення" as station_deployments {
+  Інтервал розміщення станції
+}
+entity "Тип величини" as measurement_types {
+  Код величини та одиниця
+}
+entity "Вимірювання" as measurements {
+  Величина, значення та якість
+  Час виміру і час отримання
+  Ключ зразка станції
+  Підпис походження
+  Ревізія серверного приймання
+}
+entity "Польовий огляд" as inspections {
+  Час, результат та автор
+  Необов'язкова геопозиція
+}
+entity "Фотографія" as photos {
+  Метадані та стан завантаження
+}
+entity "Проблема" as issues {
+  Ціль, опис і поточний статус
+}
+entity "Подія проблеми" as issue_events {
+  Автор, час і зміна статусу
+}
+entity "Квитанція синхронізації" as sync_operations {
+  Ключ команди та результат
+}
+entity "Зміна даних господарства" as farm_changes {
+  Ревізія та безпечний стан сутності
+  Лише об'єкти, без телеметричних точок
+}
+
+farms ||--o{ farm_memberships : об'єднує
+users ||--o{ farm_memberships : бере участь
+farms ||--o{ pastures : має
+farms ||--o{ stations : володіє
+pastures ||--o{ water_points : містить
+stations ||--o{ station_deployments : має історію
+pastures ||--o{ station_deployments : місце
+water_points |o--o{ station_deployments : необов'язкова поїлка
+station_deployments ||--o{ measurements : походження
+stations ||--o{ measurements : формує
+measurement_types ||--o{ measurements : визначає одиницю
+farm_memberships |o--o{ measurements : BLE-посередник
+pastures ||--o{ inspections : контекст
+water_points |o--o{ inspections : необов'язкова ціль
+farm_memberships ||--o{ inspections : автор
+inspections ||--o{ photos : має
+farm_memberships ||--o{ photos : передає
+pastures |o--o{ issues : ціль 1 з 3
+water_points |o--o{ issues : ціль 1 з 3
+stations |o--o{ issues : ціль 1 з 3
+inspections |o--o{ issues : першоджерело
+farm_memberships |o--o{ issues : повідомляє
+issues ||--|{ issue_events : має історію
+farm_memberships |o--o{ issue_events : виконавець
+farm_memberships ||--o{ sync_operations : надсилає команду
+farms ||--o{ farm_changes : журнал
+farm_memberships |o--o{ farm_changes : автор зміни
+stations |o--o{ farm_changes : джерело зміни
+
+note bottom of issues
+  Рівно одна предметна ціль:
+  пасовище АБО поїлка АБО станція.
+  Початкова подія створюється атомарно.
+  Системний автор потрібен лише для ЛБ №3.
+end note
+note bottom of station_deployments
+  Кожне розміщення має одне пасовище,
+  0..1 поїлку цього пасовища та одну станцію.
+  Інтервали однієї станції не перетинаються.
+end note
+note bottom of farm_changes
+  Квитанція та журнал — технічні сутності №2.
+  Типізовані посилання на різні ресурси
+  перевіряє сервіс, це не універсальні FK.
+  Телеметрія читається з вимірів окремим курсором.
+  Обидва потоки завершуються до спільної межі W.
+end note
+legend bottom
+  || — рівно один; |o — нуль або один;
+  o{ — нуль або багато; |{ — один або багато.
+  Усі предметні записи належать одному господарству;
+  повторні прямі зв'язки з ним розкрито у фізичній схемі.
+  Логічний мінімум однієї події проблеми забезпечує сервіс.
+endlegend
+@enduml
