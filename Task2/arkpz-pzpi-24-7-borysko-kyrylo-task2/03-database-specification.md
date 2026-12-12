@@ -1,10 +1,8 @@
-# Фізична специфікація PostgreSQL
+> Сумісний шлях для діаграми PostgreSQL і тесту метаданих. Актуальний документ: [database-specification.md](database-specification.md). Повні таблиці збережені тут для цих споживачів.
 
-Оновлення 0.6: sync_operations і farm_changes використані для A45/A46 без зміни DDL. Offline DELETE inspection повертає 200 з tombstone відповідно до CHECK квитанції 200/201; онлайн DELETE лишається 204. Рішення/канонізація — [13-sync-contract-decisions.md](13-sync-contract-decisions.md), запуск — [14-sync-api-runbook.md](14-sync-api-runbook.md).
+# Специфікація PostgreSQL
 
-Оновлення 0.5: HTTP оглядів/фото/проблем реалізовано за наявними таблицями, без нових полів або ревізій міграції. Виконавець огляду — author_id, статус/результат — result. Файлові та API-уточнення — [11-field-stage-decisions.md](11-field-stage-decisions.md), запуск — [12-field-api-runbook.md](12-field-api-runbook.md).
-
-Статус: узгоджена специфікація 0.2, реалізована у `src/pasture_db/models.py` та `alembic/versions/0001_initial.py`. Усі 15 таблиць і 156 полів збережені. Цей файл описує контракт; запуск і межі реалізації — у `08-database-runbook.md`. Ідентифікатори англійською є технічними назвами.
+15 таблиць, 156 полів; джерела реалізації — ORM і незмінна міграція 0001_initial. Контракти API — [api-specification.md](api-specification.md); запуск — [runbook.md](runbook.md).
 
 ## Загальні правила
 
@@ -116,7 +114,7 @@ FK farm_id → farms.id; FK(farm_id,pasture_id) → pastures(farm_id,id). UNIQUE
 
 FK farm_id → farms.id. UNIQUE(hardware_uid), UNIQUE(public_key), UNIQUE(farm_id,code), UNIQUE(farm_id,id). CHECK `octet_length(public_key)=32`; при NN `token_digest ~ '^[0-9a-f]{64}$'`; CHECK `NOT is_active OR (token_digest IS NOT NULL AND archived_at IS NULL AND deactivated_at IS NULL AND key_revoked_at IS NULL)`; CHECK `archived_at IS NULL OR (NOT is_active AND deactivated_at IS NOT NULL)`; CHECK `key_revoked_at IS NULL OR (NOT is_active AND deactivated_at IS NOT NULL)`. Індекс UNIQUE(token_digest) WHERE token_digest IS NOT NULL для пошуку токена. Довільна зміна farm_id/public_key заборонена сервісом; перенесення між господарствами і ротація ключа з повторною активацією не входять у початковий контракт.
 
-Новий неактивований запис: is_active=false, deactivated_at=NULL — відновлення телеметрії заборонене. Після штатної деактивації deactivated_at встановлюється сервером, is_active=false; відкриті розміщення закриваються тим самим часом без переписування попередніх інтервалів. Повторна активація цього запису у прототипі заборонена, тому відсічення не можна стерти. При компрометації key_revoked_at встановлює сервер; жодні раніше не прийняті виміри не імпортуються, навіть якщо заявляють час до відкликання. Керування цими станами — засоби №3 або контрольоване локальне тестове налаштування №2, не PATCH довільного користувача. Правила recovery наведені у `05-sync-and-validation.md`.
+Новий неактивований запис: is_active=false, deactivated_at=NULL — відновлення телеметрії заборонене. Після штатної деактивації deactivated_at встановлюється сервером, is_active=false; відкриті розміщення закриваються тим самим часом без переписування попередніх інтервалів. Повторна активація цього запису у прототипі заборонена, тому відсічення не можна стерти. При компрометації key_revoked_at встановлює сервер; жодні раніше не прийняті виміри не імпортуються, навіть якщо заявляють час до відкликання. Керування цими станами — засоби №3 або контрольоване локальне тестове налаштування №2, не PATCH довільного користувача. Правила recovery наведені у `api-specification.md`.
 
 Поточне місце не дублюється у stations: його задає station_deployments. `is_active=false` відрізняється від відсутності свіжих вимірів: аналітичний стан не зберігається тут.
 
@@ -325,7 +323,7 @@ PK(farm_id,user_id,operation_id); FK farm_id → farms.id; FK(farm_id,user_id) �
 
 PK(farm_id,revision); FK farm_id → farms.id; FK(farm_id,actor_user_id) → farm_memberships(farm_id,user_id); FK(farm_id,actor_station_id) → stations(farm_id,id). CHECK `revision >= 1`, operation, `jsonb_typeof(payload)='object'`, `num_nonnulls(actor_user_id,actor_station_id)<=1` (обидва NULL для початкового налаштування). Індекси `(farm_id,resource_type,resource_id,revision)`, `(farm_id,actor_user_id)`, `(farm_id,actor_station_id)`.
 
-CHECK resource_type: `pasture`, `water_point`, `station`, `station_deployment`, `inspection`, `photo`, `issue`, `issue_event`. Тип `measurement` вилучено з журналу з обґрунтуванням у `05-sync-and-validation.md`: незмінні виміри синхронізуються безпосередньо через A25 за ingest_revision, без втрати функції Android. resource_id перевіряється сервісом; універсального FK не існує. users, farm_memberships, sync_operations і сам журнал сюди не копіюються. Незмінний measurement_types читається окремим GET. Поле actor_station_id збережено як необов'язкове походження зміни для майбутніх сценаріїв; звичайне приймання телеметрії його не заповнює і запису журналу не створює.
+CHECK resource_type: `pasture`, `water_point`, `station`, `station_deployment`, `inspection`, `photo`, `issue`, `issue_event`. Тип `measurement` вилучено з журналу з обґрунтуванням у `api-specification.md`: незмінні виміри синхронізуються безпосередньо через A25 за ingest_revision, без втрати функції Android. resource_id перевіряється сервісом; універсального FK не існує. users, farm_memberships, sync_operations і сам журнал сюди не копіюються. Незмінний measurement_types читається окремим GET. Поле actor_station_id збережено як необов'язкове походження зміни для майбутніх сценаріїв; звичайне приймання телеметрії його не заповнює і запису журналу не створює.
 
 payload — повний публічний стан сутності після зміни, з id, farm_id та version для змінюваних сутностей. Видалення/архівування — tombstone `{id,version,deleted_at}`. Не включати password_hash/token_digest/storage_key, підписи токенів та приватні шляхи. Файли фото і вимірювання не входять у JSON-журнал. Пропуски номерів revision через приймання телеметрії допустимі: читач іде за курсором до W, а не чекає кожного цілого номера. Сервісна проєкція не може довільно змінюватися без версії контракту журналу.
 

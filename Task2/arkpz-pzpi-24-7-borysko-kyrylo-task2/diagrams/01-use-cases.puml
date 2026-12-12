@@ -1,101 +1,157 @@
 @startuml
-' Джерело UTF-8; серверні вимоги ЛБ №2 реалізовані у редакції 0.6.
-left to right direction
+' Експорт A4: diagrams/export-use-cases.py; фіксована сітка SVG/PNG.
+' При звичайному рендерингу автоматичне розташування може відрізнятися.
+' Скрипт бере прецеденти й усі семантичні зв'язки саме з цього джерела.
+' UTF-8. ЛБ №2: усі A01–A47; клієнти та ЛБ №3 не оголошуються реалізованими.
+top to bottom direction
+skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam packageStyle rectangle
-skinparam nodesep 25
-skinparam ranksep 40
-title UML: прецеденти серверної частини (проєкт ЛБ №2)
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #233444
+skinparam ArrowColor #647B8B
+skinparam ArrowThickness 1
+skinparam nodesep 16
+skinparam ranksep 22
+skinparam padding 7
+skinparam roundcorner 8
+skinparam usecase {
+ BackgroundColor #E6F0F4
+ BorderColor #7893A3
+ FontSize 16
+}
+skinparam actor {
+ BackgroundColor #E6F0F4
+ BorderColor #647B8B
+ FontSize 15
+}
+skinparam package {
+ BackgroundColor #F6F9FB
+ BorderColor #91A3AF
+ FontSize 17
+ FontStyle bold
+}
+skinparam rectangle {
+ BackgroundColor #FFFFFF
+ BorderColor #647B8B
+ FontSize 18
+}
+skinparam legend {
+ BackgroundColor #F6F9FB
+ BorderColor #91A3AF
+ FontSize 14
+}
+title UML: прецеденти серверної частини
 
 actor "Учасник господарства\n(admin або worker)" as Member
 actor "Адміністратор\nгосподарства" as Admin
-actor "IoT-станція ESP32" as Station
-actor "Android-клієнт\nвід імені учасника" as Android
-actor "Зовнішня LLM\n(майбутнє)" as LLM
-Admin --|> Member
+actor "Android-клієнт\nвід імені учасника\n(майбутній клієнт)" as Android
+actor "IoT-станція\nESP32" as Station
+actor "Зовнішня LLM\n(майбутня інтеграція)" as LLM
 
-rectangle "Серверна частина" {
-  package "ЛБ №2: реалізовані сценарії API та зберігання" {
-    package "Реєстр і вхід" {
-    usecase "UC-01 Увійти до системи" as Login
-    usecase "UC-02 Переглянути реєстр\nі координати об'єктів" as ReadRegistry
-    usecase "UC-03 Вести реєстр\nпасовищ, поїлок, станцій" as WriteRegistry
-    usecase "UC-04 Зафіксувати\nпереміщення станції" as Deploy
-    }
-    package "Телеметрія" {
-    usecase "UC-05 Прийняти пакет\nвимірювань" as Ingest
-    usecase "UC-06 Перевірити повтори\nта незмінність показників" as Dedupe
-    usecase "UC-07 Переглянути сирі\nряди та останні виміри" as ReadMeasurements
-    usecase "UC-16 Перевірити Ed25519,\nстан ключа та історичний інтервал" as VerifyOrigin
-    usecase "UC-17 Відновити підписаний\nбуфер деактивованої станції" as Recovery
-    usecase "UC-18 Отримати нову телеметрію\nза ingest_revision (режим A25)" as TelemetryPull
-    }
-    package "Огляди та проблеми" {
-    usecase "UC-08 Записати / змінити\nдозволений польовий огляд" as Inspection
-    usecase "UC-09 Передати / переглянути\nфото огляду" as Photo
-    usecase "UC-10 Вести ручні проблеми\nта їх статуси" as Issue
-    usecase "UC-11 Зберегти історію\nзміни проблеми" as History
-    usecase "UC-12 Переглянути\nісторію проблем" as ReadHistory
-    }
-    package "Офлайн-синхронізація" {
-    usecase "UC-13 Синхронізувати\nвідкладені команди" as SyncPush
-    usecase "UC-14 Отримати зміни об'єктів\nта позначки вилучення (A46)" as SyncPull
-    }
-    usecase "UC-15 Перевірити суб'єкта,\nправа та господарство" as Access
+rectangle "Серверна частина — межа проєктованої системи" as Server {
+ package "ЛБ №2 • Реалізовано A01–A47" as Lab2 {
+  package "Реєстр і вхід" as Registry {
+   usecase "UC-01 Увійти\nдо системи" as Login
+   usecase "UC-02 Переглянути реєстр\nі координати об'єктів" as ReadRegistry
+   usecase "UC-03 Вести реєстр пасовищ,\nпоїлок і станцій\n{лише admin}" as WriteRegistry
+   usecase "UC-04 Зафіксувати\nпереміщення станції\n{лише admin}" as Deploy
+   Login -[hidden]down- ReadRegistry
+   ReadRegistry -[hidden]down- WriteRegistry
+   WriteRegistry -[hidden]down- Deploy
   }
-  package "ЛБ №3: поза поточним етапом" #EEEEEE {
-    usecase "Обчислити тенденції,\nаномалії та пріоритети" as Analytics
-    usecase "Сформувати LLM-план\nіз доказами" as Plan
-    usecase "Керувати користувачами,\nролями й токенами станцій" as Accounts
-    usecase "Керувати резервними копіями,\nімпортом/експортом і сертифікатами" as Operations
+  package "Телеметрія" as Telemetry {
+   usecase "UC-05 Прийняти пакет\nвимірювань" as Ingest
+   usecase "UC-16 Перевірити Ed25519,\nстан ключа й історичний інтервал" as VerifyOrigin
+   usecase "UC-06 Перевірити повтори\nта незмінність показників" as Dedupe
+   usecase "UC-17 Відновити підписаний\nбуфер деактивованої станції\n{лише admin; cutoff}" as Recovery
+   usecase "UC-07 Переглянути сирі ряди\nта останні виміри" as ReadMeasurements
+   usecase "UC-18 Отримати нову телеметрію\nза ingest_revision (A25)" as TelemetryPull
+   VerifyOrigin -[hidden]down- Dedupe
+   Recovery -[hidden]right- Dedupe
+   Recovery -[hidden]down- ReadMeasurements
+   ReadMeasurements -[hidden]right- TelemetryPull
   }
+  package "Огляди та проблеми" as Field {
+   usecase "UC-08 Записати / змінити\nдозволений польовий огляд" as Inspection
+   usecase "UC-09 Передати / переглянути\nфото огляду" as Photo
+   usecase "UC-10 Вести ручні проблеми\nта їх статуси" as Issue
+   usecase "UC-11 Зберегти історію\nзміни проблеми" as History
+   usecase "UC-12 Переглянути\nісторію проблем" as ReadHistory
+   Inspection -[hidden]down- Photo
+   Photo -[hidden]down- Issue
+   History -[hidden]down- ReadHistory
+  }
+  package "Офлайн-синхронізація" as Offline {
+   usecase "UC-13 Синхронізувати\nвідкладені команди (A45)" as SyncPush
+   usecase "UC-14 Отримати зміни об'єктів\nта позначки вилучення (A46)" as SyncPull
+   usecase "UC-15 Перевірити суб'єкта,\nправа та господарство" as Access
+   SyncPush -[hidden]down- SyncPull
+   SyncPull -[hidden]down- Access
+  }
+ }
+ package "ЛБ №3 • Майбутнє, поза реалізацією ЛБ №2" as Lab3 #EFF1F3 {
+  usecase "Обчислити тенденції,\nаномалії та пріоритети" as Analytics #F5F5F5
+  usecase "Сформувати LLM-план\nіз доказами" as Plan #F5F5F5
+  usecase "Керувати користувачами,\nролями й токенами станцій\n{лише admin}" as Accounts #F5F5F5
+  usecase "Резервні копії, імпорт/експорт\nта сертифікати\n{лише admin}" as Operations #F5F5F5
+  Analytics -[hidden]right- Plan
+  Plan -[hidden]right- Accounts
+  Accounts -[hidden]right- Operations
+ }
+
 }
 
-Member -right- Login
-Member -right- ReadRegistry
-Member -right- ReadMeasurements
-Member -right- Inspection
-Member -right- Photo
-Member -right- Issue
-Member -right- ReadHistory
-Admin -right- WriteRegistry
-Admin -right- Deploy
-Station -right- Ingest : HTTPS
-Android -right- Ingest : BLE-пакет через HTTPS
-Android -right- SyncPush
-Android -right- SyncPull
-Android -right- TelemetryPull
-Admin -right- Recovery
+Admin -[norank]-|> Member
+Member -[norank]- Login
+Member -[norank]- ReadRegistry
+Admin -[norank]- WriteRegistry
+Admin -[norank]- Deploy
+Member -[norank]- Inspection
+Member -[norank]- Photo
+Member -[norank]- Issue
+Member -[norank]- ReadHistory
+Member -[norank]- ReadMeasurements
+Member -[norank]- SyncPull
+Member -[norank]- TelemetryPull
+Android -[norank]- Ingest : BLE → HTTPS
+Ingest -[norank]- Station : HTTPS
+Admin -[norank]- Recovery
+Android -[norank]- SyncPush
+Android -[norank]- SyncPull
+Android -[norank]- TelemetryPull
+Member -[norank]- Analytics
+Member -[norank]- Plan
+Admin -[norank]- Accounts
+Admin -[norank]- Operations
+Plan -[norank]- LLM
 
-Ingest ..> Dedupe : <<include>>
-Ingest ..> VerifyOrigin : <<include>>
-Recovery ..> Ingest : <<extend>>\n[recovery_mode=true]
-Issue ..> History : <<include>>
+Ingest .right.> VerifyOrigin : <<include>>
+Ingest .right.> Dedupe : <<include>>
+Recovery .up.> Ingest : <<extend>>\n[recovery_mode=true]
+Issue .right.> History : <<include>>
 
-Member -right- Analytics
-Member -right- Plan
-Plan -right- LLM
-Admin -right- Accounts
-Admin -right- Operations
-
+Member -[hidden]right- Login
+Member -[hidden]down- Admin
+Admin -[hidden]down- Android
+Android -[hidden]right- Inspection
+VerifyOrigin -[hidden]right- Station
+Station -[hidden]down- LLM
+Login -[hidden]right- Ingest
+Deploy -[hidden]down- Inspection
+TelemetryPull -[hidden]down- SyncPush
+Inspection -[hidden]right- SyncPush
+ReadHistory -[hidden]down- Analytics
+Access -[hidden]down- Accounts
+Operations -[hidden]right- LLM
 legend bottom
-  Реалізовано усі A01–A47; Android-клієнт — наступна лабораторна.
-  Веб та Android використовують спільний REST API.
-  БД — внутрішня частина сервера, не UML-актор.
-  UC-15 — передумова всіх захищених прецедентів; повторні стрілки згорнуті.
-  include/extend не задають часової послідовності.
-  Команда виконує дозволений сценарій огляду
-  або проблеми; перевіряє повтор та base_version.
-  Фото й телеметрія передаються окремо.
-
-  Людина: активне членство та роль.
-  Станція: окремий токен, лише власні виміри.
-  Android: права користувача та станції його господарства.
-  Деактивована станція: лише admin recovery з cutoff.
-  Відкликаний ключ: нове приймання заборонене.
-
-  Спільна верхня межа W, окремий курсор телеметрії.
-  Виміри не копіюються у farm_changes.
-  Дочитати всі (ingest_revision,id) перед завершенням W.
+  UC-15 — спільна передумова захищених сценаріїв; повторні include-стрілки згорнуто.
+  Людина: чинне членство та роль; зміна/вилучення оглядів і фото — автор або admin; статус проблеми — учасник.
+  Станція: власний токен і підписи; відкликаний ключ забороняє нове приймання навіть у recovery.
+  A45: дозволені огляди/проблеми, повтори й base_version; фото та телеметрія — окремо.
+  A46 + A25: спільна межа W, незалежні курсори; дочитати (ingest_revision,id) до W.
+  Виміри не дублюються у farm_changes. include/extend не задають часової послідовності.
+  Android та LLM показані як зовнішні учасники майбутньої інтеграції; БД — усередині сервера.
 endlegend
 @enduml

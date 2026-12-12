@@ -1,0 +1,267 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="26.0.0">
+  <diagram id="logical-er" name="Логічна ER-модель">
+    <mxGraphModel dx="1800" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1200" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Логічна ER-модель: 15 сутностей" style="text;html=1;align=center;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="10" width="1760" height="45" />
+        </mxCell>
+        <mxCell id="group_identity" value="Господарства та користувачі" style="rounded=1;arcSize=8;html=1;verticalAlign=top;align=left;spacingTop=10;spacingLeft=14;fontStyle=1;fontSize=18;fillColor=#eaf2fa;strokeColor=#527da5;fontColor=#243447;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="70" width="1130" height="205" />
+        </mxCell>
+        <mxCell id="group_infra" value="Інфраструктура" style="rounded=1;arcSize=8;html=1;verticalAlign=top;align=left;spacingTop=10;spacingLeft=14;fontStyle=1;fontSize=18;fillColor=#edf6ef;strokeColor=#518568;fontColor=#243447;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="305" width="520" height="520" />
+        </mxCell>
+        <mxCell id="group_field" value="Польові огляди та проблеми" style="rounded=1;arcSize=8;html=1;verticalAlign=top;align=left;spacingTop=10;spacingLeft=14;fontStyle=1;fontSize=18;fillColor=#fff5e5;strokeColor=#ad8545;fontColor=#243447;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="305" width="570" height="620" />
+        </mxCell>
+        <mxCell id="group_tele" value="Телеметрія" style="rounded=1;arcSize=8;html=1;verticalAlign=top;align=left;spacingTop=10;spacingLeft=14;fontStyle=1;fontSize=18;fillColor=#f1eef9;strokeColor=#8171a8;fontColor=#243447;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1200" y="305" width="570" height="520" />
+        </mxCell>
+        <mxCell id="group_sync" value="Синхронізація" style="rounded=1;arcSize=8;html=1;verticalAlign=top;align=left;spacingTop=10;spacingLeft=14;fontStyle=1;fontSize=18;fillColor=#edf2f5;strokeColor=#718696;fontColor=#243447;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1200" y="70" width="570" height="205" />
+        </mxCell>
+        <mxCell id="e0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="farm_memberships">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farms" target="farm_memberships">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.15;exitY=1;entryX=0.7;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farms" target="pastures">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="869" y="290" />
+              <mxPoint x="829" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.7;exitY=1;entryX=0.65;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farms" target="stations">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.4;exitY=1;entryX=0.4;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="pastures" target="water_points">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.8;exitY=1;entryX=0.85;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="stations" target="station_deployments">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=1;exitY=0.8;entryX=0.35;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="pastures" target="station_deployments">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="905" y="441" />
+              <mxPoint x="905" y="675" />
+              <mxPoint x="923" y="675" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.7;exitY=1;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="water_points" target="station_deployments">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="829" y="670" />
+              <mxPoint x="780" y="670" />
+              <mxPoint x="780" y="752" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=1;exitY=0.6;entryX=0;entryY=0.8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="station_deployments" target="measurements">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=1;exitY=0.7;entryX=0;entryY=0.25;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="stations" target="measurements">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1175" y="445" />
+              <mxPoint x="1175" y="664" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.5;exitY=1;entryX=0.45;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="measurement_types" target="measurements">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.8;exitY=1;entryX=1;entryY=0.7;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farm_memberships" target="measurements">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="638" y="285" />
+              <mxPoint x="1785" y="285" />
+              <mxPoint x="1785" y="733" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0;exitY=0.3;entryX=1;entryY=0.25;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="pastures" target="inspections">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="620" y="393" />
+              <mxPoint x="620" y="390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0;exitY=0.3;entryX=1;entryY=0.75;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="water_points" target="inspections">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="610" y="564" />
+              <mxPoint x="610" y="440" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.15;exitY=1;entryX=0.65;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farm_memberships" target="inspections">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="453" y="290" />
+              <mxPoint x="218" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.3;exitY=1;entryX=0.3;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="inspections" target="photos">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0;exitY=0.8;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farm_memberships" target="photos">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="15" y="215" />
+              <mxPoint x="15" y="612" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0;exitY=0.8;entryX=1;entryY=0.2;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="pastures" target="issues">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="630" y="441" />
+              <mxPoint x="630" y="587" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0;exitY=0.75;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="water_points" target="issues">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="610" y="600" />
+              <mxPoint x="610" y="612" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.1;exitY=1;entryX=1;entryY=0.8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="stations" target="issues">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="937" y="495" />
+              <mxPoint x="625" y="495" />
+              <mxPoint x="625" y="638" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.8;exitY=1;entryX=0.25;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="inspections" target="issues">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="253" y="510" />
+              <mxPoint x="396" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.35;exitY=1;entryX=0.7;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farm_memberships" target="issues">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="510" y="285" />
+              <mxPoint x="575" y="285" />
+              <mxPoint x="575" y="525" />
+              <mxPoint x="497" y="525" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.6;exitY=1;entryX=0.6;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="issues" target="issue_events">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0;exitY=0.25;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farm_memberships" target="issue_events">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="8" y="160" />
+              <mxPoint x="8" y="822" />
+              <mxPoint x="320" y="822" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farm_memberships" target="sync_operations">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="552" y="110" />
+              <mxPoint x="1345" y="110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.8;exitY=0;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farms" target="farm_changes">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1057" y="60" />
+              <mxPoint x="1620" y="60" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=0.7;exitY=0;entryX=0.75;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="farm_memberships" target="farm_changes">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="610" y="48" />
+              <mxPoint x="1685" y="48" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#718096;strokeWidth=1.3;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=11;endSize=11;exitX=1;exitY=0.25;entryX=0.8;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="stations" target="farm_changes">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1185" y="394" />
+              <mxPoint x="1185" y="295" />
+              <mxPoint x="1698" y="295" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Користувач&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #527da5;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Ідентичність користувача&lt;br&gt;Логін і стан облікового запису&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#527da5;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="135" width="245" height="100" />
+        </mxCell>
+        <mxCell id="farm_memberships" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Участь у господарстві&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #527da5;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Господарство + користувач&lt;br&gt;Роль та чинність участі&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#527da5;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="410" y="135" width="285" height="100" />
+        </mxCell>
+        <mxCell id="farms" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Господарство&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #527da5;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Ідентичність господарства&lt;br&gt;Назва та часовий пояс&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#527da5;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="825" y="135" width="290" height="100" />
+        </mxCell>
+        <mxCell id="pastures" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Пасовище&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #518568;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Код і назва&lt;br&gt;Площа та опорна точка&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#518568;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="675" y="365" width="220" height="95" />
+        </mxCell>
+        <mxCell id="stations" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Польова станція&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #518568;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Апаратна ідентичність&lt;br&gt;Відкритий ключ і стан довіри&lt;br&gt;Відсічення штатної деактивації&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#518568;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="915" y="365" width="220" height="115" />
+        </mxCell>
+        <mxCell id="water_points" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Поїлка&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #518568;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Код, місце та місткість&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#518568;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="675" y="540" width="220" height="80" />
+        </mxCell>
+        <mxCell id="station_deployments" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Історичне розміщення&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #518568;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Інтервал розміщення станції&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#518568;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="815" y="710" width="310" height="85" />
+        </mxCell>
+        <mxCell id="inspections" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Польовий огляд&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #ad8545;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Час, результат та автор&lt;br&gt;Необов’язкова геопозиція&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#ad8545;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="365" width="235" height="100" />
+        </mxCell>
+        <mxCell id="photos" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Фотографія&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #ad8545;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Метадані та стан завантаження&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#ad8545;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="65" y="570" width="235" height="85" />
+        </mxCell>
+        <mxCell id="issues" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Проблема&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #ad8545;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Ціль, опис і поточний статус&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#ad8545;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="340" y="570" width="225" height="85" />
+        </mxCell>
+        <mxCell id="issue_events" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Подія проблеми&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #ad8545;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Автор, час і зміна статусу&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#ad8545;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="340" y="780" width="225" height="85" />
+        </mxCell>
+        <mxCell id="measurement_types" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Тип величини&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #8171a8;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Код величини та одиниця&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#8171a8;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1350" y="365" width="300" height="85" />
+        </mxCell>
+        <mxCell id="measurements" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Вимірювання&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #8171a8;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Величина, значення та якість&lt;br&gt;Час виміру і час отримання&lt;br&gt;Ключ зразка станції&lt;br&gt;Підпис походження&lt;br&gt;Ревізія серверного приймання&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#8171a8;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1350" y="625" width="365" height="155" />
+        </mxCell>
+        <mxCell id="sync_operations" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Квитанція синхронізації&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #718696;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Ключ команди та результат&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#718696;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1220" y="135" width="250" height="100" />
+        </mxCell>
+        <mxCell id="farm_changes" value="&lt;div style=&quot;font-size:16px;font-weight:bold;text-align:center;&quot;&gt;Зміна даних господарства&lt;/div&gt;&lt;hr style=&quot;border:0;border-top:1px solid #718696;&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:13px;line-height:1.35;&quot;&gt;Ревізія та безпечний стан сутності&lt;br&gt;Лише об’єкти, без телеметричних точок&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#718696;strokeWidth=1.5;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1490" y="135" width="260" height="100" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Кратність зв’язків (Crow’s Foot)&lt;/b&gt;&lt;br&gt;Рівно один · Нуль або один · Нуль або багато · Один або багато.&lt;br&gt;Повторні прямі зв’язки предметних записів із господарством деталізовано у фізичній схемі." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=15;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="850" width="1130" height="90" />
+        </mxCell>
+        <mxCell id="notes" value="&lt;b&gt;Обмеження предметної області&lt;/b&gt;&lt;br&gt;• Проблема має рівно одну ціль: пасовище, поїлка або станція; початкова подія створюється атомарно. Системний автор передбачений для ЛБ №3.&lt;br&gt;• Розміщення належить одній станції та одному пасовищу, може мати поїлку цього пасовища; інтервали однієї станції не перетинаються.&lt;br&gt;• Квитанція та журнал — технічні сутності. Типізовані посилання перевіряє сервіс, це не універсальні FK. Телеметрія читається окремим курсором; обидва потоки завершуються до спільної межі W." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=15;fillColor=#f8fafc;strokeColor=#cbd5e1;fontColor=#243447;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="965" width="1740" height="175" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
