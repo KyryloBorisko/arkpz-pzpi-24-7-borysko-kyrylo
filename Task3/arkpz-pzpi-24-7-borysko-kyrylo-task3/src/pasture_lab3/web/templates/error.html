@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from 'components.html' import brand %}
+{% block title %}Операція недоступна — Pasture Monitor{% endblock %}
+{% block body %}<main class="login-layout">{{ brand() }}<section class="panel login-panel">
+<h1>Операція недоступна</h1><p role="alert">{{ message }}</p>
+{% if request.url.path.startswith('/admin') %}<a class="button" href="/admin">До адміністрування</a>{% else %}<a class="button" href="/">До огляду</a>{% endif %} <a href="/login">До входу</a>
+</section></main>{% endblock %}

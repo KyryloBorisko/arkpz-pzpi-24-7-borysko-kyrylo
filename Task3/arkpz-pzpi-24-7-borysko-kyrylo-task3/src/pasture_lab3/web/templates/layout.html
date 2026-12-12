@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'components.html' import brand, icon %}
+{% block body %}
+<div class="app-layout">
+<aside class="sidebar">
+  {{ brand() }}
+  {% if farms %}
+  <form action="{{ "/admin" if admin_active else "/"+section if section in ["map","stations","inspections"] else "/" }}" method="get" class="farm-picker">
+    <label for="farm_id">Господарство</label>
+    <select name="farm_id" id="farm_id">{% for item, member_role in farms %}<option value="{{ item.id }}"{% if farm and item.id == farm.id %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select>
+    <button class="button full" type="submit">Обрати господарство</button>
+  </form>
+  {% endif %}
+  <nav aria-label="Головна навігація">
+    <a class="nav-item {{ "" if admin_active or section else "active" }}" href="/{% if farm %}?farm_id={{ farm.id }}{% endif %}" {% if not admin_active and not section %}aria-current="page"{% endif %}>{{ icon("overview") }}<span>Огляд</span></a>
+    {% if farm %}{% for path, label in [('map','Карта господарства'),('stations','Польові станції'),('inspections','Огляди')] %}<a class="nav-item {{ 'active' if section == path or section == 'station' and path == 'stations' else '' }}" href="/{{ path }}?farm_id={{ farm.id }}">{{ icon(path) }}<span>{{ label }}</span></a>{% endfor %}{% endif %}
+    {% if operator or role == 'admin' %}<a class="nav-item {{ "active" if admin_active else "" }}" href="/admin{% if farm %}?farm_id={{ farm.id }}{% endif %}"{% if admin_active %} aria-current="page"{% endif %}>{{ icon("admin") }}<span>Адміністрування</span></a>{% endif %}
+  </nav>
+  <div class="account"><strong>{{ user.display_name }}</strong><small>{% if role == 'admin' %}Адміністратор господарства{% elif role == 'worker' %}Працівник господарства{% else %}Учасник системи{% endif %}</small>
+    {% if operator %}<small>Системний оператор</small>{% endif %}
+    <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="button full" type="submit">{{ icon("logout") }}Вийти</button></form>
+  </div>
+</aside>
+<main class="main-content">
+{% block content %}{% endblock %}
+</main></div>
+{% endblock %}

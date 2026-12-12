@@ -1,0 +1,16 @@
+{% macro start(action, csrf, farm, version=none, target=none, key='user_id') -%}
+<form method="post" action="/admin/{{ action }}" class="admin-form">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+{% if farm %}<input type="hidden" name="farm_id" value="{{ farm.id }}">{% endif %}
+{% if version is not none %}<input type="hidden" name="expected_version" value="{{ version }}">{% endif %}
+{% if target %}<input type="hidden" name="{{ key }}" value="{{ target }}">{% endif %}
+{%- endmacro %}
+{% macro finish(action, sensitive, text='Зберегти') -%}
+{% if action in sensitive %}<label>Ваш пароль для підтвердження<input type="password" name="operator_password" required minlength="12" maxlength="1024" autocomplete="current-password"></label>{% endif %}
+<button class="button primary" type="submit">{{ text }}</button></form>
+{%- endmacro %}
+{% macro input(name, label, value='', type='text', required=true, min=none, max=none, step=none) -%}
+<label>{{ label }}<input name="{{ name }}" type="{{ type }}" value="{{ value }}"{% if required %} required{% endif %}{% if min is not none %} min="{{ min }}"{% endif %}{% if max is not none %} max="{{ max }}"{% endif %}{% if step %} step="{{ step }}"{% endif %}{% if type == 'password' %} minlength="12" maxlength="1024" autocomplete="new-password"{% else %} maxlength="254"{% endif %}></label>
+{%- endmacro %}
+{% macro state(value=true) -%}<label>Стан<select name="is_active"><option value="true"{% if value %} selected{% endif %}>Активний</option><option value="false"{% if not value %} selected{% endif %}>Неактивний</option></select></label>{%- endmacro %}
+{% macro role(value='worker') -%}<label>Роль у господарстві<select name="role"><option value="worker"{% if value == 'worker' %} selected{% endif %}>Працівник</option><option value="admin"{% if value == 'admin' %} selected{% endif %}>Адміністратор</option></select></label>{%- endmacro %}

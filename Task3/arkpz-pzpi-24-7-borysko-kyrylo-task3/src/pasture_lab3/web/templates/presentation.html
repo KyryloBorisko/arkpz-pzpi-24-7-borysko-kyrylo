@@ -1,0 +1,22 @@
+{% macro identity(value, label='UUID') -%}<details class="technical"><summary>Технічні дані</summary><small>{{ label }}: {{ value if value is not none else '—' }}</small></details>{%- endmacro %}
+
+{% macro statistics(sources) -%}
+<div class="table-scroll"><table class="compact-table"><thead><tr><th>Величина / період</th><th>Стан і тенденція</th><th>Кількість</th><th>Мін.</th><th>Макс.</th><th>Середнє</th><th>Останнє вимірювання</th></tr></thead><tbody>
+{% for code, source in sources.items() %}{% for period, finding in source.findings.items() %}{% set proof = finding.evidence.latest_usable %}
+<tr><th scope="row">{{ metrics[code] }}<small>{{ 'Доба' if period == 'daily' else 'Тиждень' }}</small></th><td><span class="status {{ finding.state|lower }}">{{ state_labels[finding.state] }}</span><small>{{ trend_labels[finding.trend] }}</small></td><td>{{ finding.usable_count }}<small>Відхилено: {{ finding.excluded_count }}</small></td><td>{{ finding.minimum|measurement(code) }}</td><td>{{ finding.maximum|measurement(code) }}</td><td>{{ finding.mean|measurement(code) }}</td><td>{% if proof %}<strong>{{ proof.value|measurement(code) }}</strong><small>Виміряно {{ proof.measured_at|localtime }}</small><small>Отримано {{ proof.received_at|localtime }}</small>{% else %}Немає даних{% endif %}</td></tr>
+{% endfor %}{% endfor %}</tbody></table></div>
+{%- endmacro %}
+
+{% macro plan_card(item) -%}
+<details class="plan-card panel">
+<summary class="plan-card-summary"><span><strong>{{ item.object_snapshot.name }}</strong><small>{{ 'Поїлка' if item.object_type == 'water_point' else 'Пасовище' }} · Позиція {{ item.rank }}</small></span><span class="priority-values"><strong class="status priority-{{ item.priority|lower }} score">{{ item.score }} / 100</strong><span class="status priority-{{ item.priority|lower }}">{{ priority_labels[item.priority] }}</span></span>{% if plan_warnings(item) %}<span class="plan-warnings">{% for warning in plan_warnings(item) %}<span class="warning-note">{{ warning }}</span>{% endfor %}</span>{% endif %}</summary>
+<div class="plan-card-body">
+<section><h3>Причини нарахування балів</h3><p class="muted">Базовий бал: {{ item.base_score }} · Тенденція: +{{ item.trend_bonus }} · Проблеми: +{{ item.issue_bonus }}</p><ul>{% for reason in item.reasons %}<li>{{ reason_labels.get(reason.code, reason.code) }}{% if reason.metric_code %} — {{ metrics[reason.metric_code] }}{% endif %} · {{ 'Кандидат базового бала' if reason.factor == 'base' else 'Додатковий бал' }}: {{ reason.get('candidate_score',reason.get('score',0)) }}</li>{% else %}<li>Причин для підвищення пріоритету немає.</li>{% endfor %}</ul></section>
+<section><h3>Фактичні вимірювання та статистика</h3>{{ statistics(item.evidence.analysis) }}</section>
+{% if item.evidence.issues %}<section><h3>Пов’язані проблеми</h3><ul>{% for problem in item.evidence.issues %}<li>{{ problem.title or 'Проблема об’єкта' }} · {{ choices.status.get(problem.status,problem.status) }}<small>Виявлено {{ problem.opened_at|localtime }}</small></li>{% endfor %}</ul></section>{% endif %}
+<section><h3>Рекомендовані дії</h3><ul>{% for action in item.recommended_actions %}<li>{{ action|metric_text }}</li>{% endfor %}</ul></section>
+<details class="technical"><summary>Технічні ідентифікатори</summary><dl><dt>Об’єкт</dt><dd>{{ item.object_id }}</dd><dt>Аналіз води</dt><dd>{{ item.water_analysis_run_id }}</dd><dt>Аналіз ґрунту</dt><dd>{{ item.soil_analysis_run_id }}</dd><dt>Аналіз температури</dt><dd>{{ item.temperature_analysis_run_id }}</dd></dl>
+{% for code, source in item.evidence.analysis.items() %}{% for period, finding in source.findings.items() %}<p>{{ metrics[code] }} · {{ 'Доба' if period == 'daily' else 'Тиждень' }} · Результат {{ finding.id }}</p>{% set proof = finding.evidence.latest_usable %}{% if proof %}<p>Вимірювання {{ proof.id }} · Станція {{ proof.station_id }} · Розміщення {{ proof.deployment_id }}</p>{% endif %}{% endfor %}{% endfor %}
+{% for problem in item.evidence.issues %}<p>Проблема {{ problem.id }}</p>{% endfor %}</details>
+</div></details>
+{%- endmacro %}

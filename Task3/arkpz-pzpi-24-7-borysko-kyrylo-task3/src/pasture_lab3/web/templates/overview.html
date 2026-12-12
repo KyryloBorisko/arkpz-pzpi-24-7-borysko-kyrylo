@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% from 'components.html' import brand, card, status %}
+{% block title %}Огляд господарства — Pasture Monitor{% endblock %}
+{% block content %}
+  <header class="page-header"><div><h1>{% if farm %}Огляд господарства{% elif operator %}Огляд системного оператора{% else %}Огляд{% endif %}</h1><p class="muted">{% if farm %}{{ farm.name }}{% else %}Моніторинг стану пасовищ і водопостачання тварин{% endif %}</p></div>
+  <a class="button" href="/{% if farm %}?farm_id={{ farm.id }}{% endif %}">↻ Оновити</a></header>
+  {% if farm %}
+  <section class="cards" aria-label="Показники господарства">
+    {{ card('Пасовища', pasture_count, 'Неархівовані об’єкти') }}
+    {{ card('Польові станції', station_count, 'Неархівовані станції') }}
+    {{ card('Відхилення та якість даних', warnings, 'Показники з відхиленням, застарілі або відсутні') }}
+  </section>
+  <p class="summary">Невирішені проблеми: <strong>{{ issues }}</strong>. Межа свіжості: {{ max_age }} хв. Пороги — налаштування навчального прототипу.</p>
+  <section class="panel">
+    <div class="panel-heading"><h2>Польові станції</h2><p>Останні придатні показники кожної величини. Час вимірювання та отримання вказано окремо, у часовому поясі господарства.</p></div>
+    {% if stations %}<div class="table-scroll"><table><thead><tr><th scope="col">Назва станції</th><th scope="col">Рівень води</th><th scope="col">Вологість ґрунту</th><th scope="col">Температура</th><th scope="col">Стан показників</th></tr></thead><tbody>
+    {% for row in stations %}<tr><th scope="row">{{ row.station.name }}<small>{{ row.station.code }}{% if not row.station.is_active %} · Деактивована{% endif %}</small></th>
+      {% for cell in row.cells %}<td>{% if cell.value is not none %}<strong>{{ cell.value|measurement(cell.code) }}</strong><small>Виміряно: {{ cell.measured_at|localtime }}</small><small>Отримано: {{ cell.received_at|localtime }}</small>{% else %}—{% endif %}{{ status(cell.state) }}</td>{% endfor %}
+      <td>{{ status(row.state) }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="empty">Станцій ще немає. Показники з’являться після їх реєстрації та надсилання вимірювань.</p>{% endif %}
+    <p class="panel-note">Виключено сумнівні вимірювання, неточний час і дані поза історичним інтервалом розміщення. Відсутність даних не означає норму.</p>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><h2>Пріоритетні огляди</h2><p>{% if plan %}Збережений план станом на {{ plan.as_of|localtime }}. Перші 10 об’єктів із ненульовим пріоритетом; оцінки не перераховуються під час перегляду.{% else %}План ще не сформовано.{% endif %}</p></div>
+    {% for item in items %}<article class="plan-item"><div><h3>{{ item.object_snapshot.get('name', 'Об’єкт огляду') }}</h3><small>{{ 'Поїлка' if item.water_point_id else 'Пасовище' }} · Позиція {{ item.rank }}</small>{% for action in item.recommended_actions %}<p>{{ action }}</p>{% endfor %}</div><strong class="score">{{ item.score }} / 100</strong><span class="status priority-{{ item.priority|lower }}">{{ priority_labels[item.priority] }}</span></article>
+    {% else %}<p class="empty">Немає запланованих пріоритетних оглядів.{% if plan %} У цьому плані немає об’єктів із ненульовим балом.{% endif %}</p>{% endfor %}
+  </section>
+  {% else %}<section class="panel empty"><h2>{% if operator %}Системні повноваження активні{% else %}Немає доступних господарств{% endif %}</h2><p>Для перегляду приватних даних потрібне активне членство у відповідному господарстві.</p>{% if operator %}<p>Для керування системою перейдіть до розділу «Адміністрування».</p>{% else %}<p>Зверніться до адміністратора господарства.</p>{% endif %}</section>{% endif %}
+
+{% endblock %}

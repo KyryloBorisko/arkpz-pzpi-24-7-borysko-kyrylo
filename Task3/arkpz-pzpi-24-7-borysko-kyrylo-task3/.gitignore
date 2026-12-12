@@ -1,0 +1,26 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.local-checks/
+dist/
+build/
+!docs/
+!docs/*.md
+# Приватні ключі, резервні копії та локальні артефакти не публікуються.
+*.key
+*.pem
+*.pfx
+*.p12
+*.dump
+*.backup
+*.sql.gz
+*.tar
+*.tgz
+*.log
+*.tmp
+/private/
+/photos/
+/backups/
+/exports/

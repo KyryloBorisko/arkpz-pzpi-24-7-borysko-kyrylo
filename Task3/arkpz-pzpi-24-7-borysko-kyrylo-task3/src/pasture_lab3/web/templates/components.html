@@ -1,0 +1,20 @@
+{% macro icon(name) -%}
+<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ {
+'overview':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+'map':'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',
+'stations':'M12 10v11 M8 21h8 M7 7a7 7 0 0 0 0 10 M17 7a7 7 0 0 1 0 10 M4 4a11 11 0 0 0 0 16 M20 4a11 11 0 0 1 0 16 M10 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+'inspections':'M9 4H5v17h14V4h-4 M9 2h6v5H9z M8 13l3 3 5-6',
+'admin':'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',
+'logout':'M10 3H4v18h6 M8 12h13 M17 8l4 4-4 4',
+'leaf':'M4 20l12-12 M5 16C1 7 11 3 21 3c0 10-4 20-13 16'
+}.get(name, 'M4 12h16') }}"/></svg>
+{%- endmacro %}
+{% macro brand() -%}<div class="brand"><span class="brand-icon" aria-hidden="true">{{ icon("leaf") }}</span> Pasture Monitor</div>{%- endmacro %}
+{% macro status(code) -%}<span class="status {{ code|lower }}">{{ state_labels.get(code, 'Немає даних') }}</span>{%- endmacro %}
+{% macro field(name, label, type='text', autocomplete='off') -%}
+<label for="{{ name }}">{{ label }}</label>
+<input id="{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ autocomplete }}" required maxlength="{{ 1024 if type == 'password' else 254 }}">
+{%- endmacro %}
+{% macro card(label, value, hint='') -%}
+<article class="card"><div class="muted">{{ label }}</div><strong class="card-number">{{ value }}</strong>{% if hint %}<small>{{ hint }}</small>{% endif %}</article>
+{%- endmacro %}

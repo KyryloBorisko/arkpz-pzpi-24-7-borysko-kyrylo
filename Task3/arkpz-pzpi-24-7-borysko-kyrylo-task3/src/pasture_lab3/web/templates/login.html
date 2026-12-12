@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from 'components.html' import brand, field %}
+{% block title %}Вхід до системи — Pasture Monitor{% endblock %}
+{% block body %}
+<main class="login-layout">
+  {{ brand() }}
+  <section class="login-panel panel">
+    <h1>Вхід до системи</h1>
+    <p class="muted">Введіть облікові дані для доступу до системи.</p>
+    <form method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      {{ field('email', 'Електронна пошта', 'email', 'username') }}
+      {{ field('password', 'Пароль', 'password', 'current-password') }}
+      {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+      <button class="button primary full" type="submit">Увійти</button>
+    </form>
+  </section>
+</main>
+{% endblock %}
