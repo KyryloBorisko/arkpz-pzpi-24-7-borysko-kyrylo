@@ -29,3 +29,4 @@ dist/
 *.bin
 *.elf
 docs/
+/AGENTS.md
