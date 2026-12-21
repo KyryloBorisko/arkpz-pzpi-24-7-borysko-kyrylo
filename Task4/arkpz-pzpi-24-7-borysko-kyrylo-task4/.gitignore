@@ -1,0 +1,16 @@
+.venv/
+.pio/
+.pio-core/
+.local/
+.vscode/
+__pycache__/
+*.pyc
+*.bin
+*.elf
+*.map
+*.exe
+.env
+.env.*
+*.key
+*.pem
+wokwi-license.txt

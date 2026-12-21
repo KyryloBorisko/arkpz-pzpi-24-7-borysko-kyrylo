@@ -1,0 +1,4 @@
+DHT sensor library for ESPx@1.19.0
+Crypto@0.4.0
+ArduinoJson@7.3.1
+NimBLE-Arduino@2.3.6

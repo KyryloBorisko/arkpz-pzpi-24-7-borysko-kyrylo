@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "author": "Pasture Monitor",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 100, "left": 40, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "temperature", "top": -30, "left": 280, "attrs": { "temperature": "24.5", "humidity": "50" } },
+    { "type": "wokwi-potentiometer", "id": "soil", "top": 200, "left": -170, "attrs": { "value": "512" } },
+    { "type": "wokwi-potentiometer", "id": "water", "top": 350, "left": -170, "attrs": { "value": "768" } },
+    { "type": "wokwi-resistor", "id": "pullup", "top": 25, "left": 185, "rotate": 90, "attrs": { "value": "10000" } }
+  ],
+  "connections": [
+    [ "esp:3V3", "temperature:VCC", "red", [] ],
+    [ "esp:GND.1", "temperature:GND", "black", [] ],
+    [ "esp:D15", "temperature:SDA", "green", [] ],
+    [ "esp:3V3", "pullup:1", "red", [] ],
+    [ "pullup:2", "temperature:SDA", "green", [] ],
+    [ "esp:3V3", "soil:VCC", "red", [] ],
+    [ "esp:GND.2", "soil:GND", "black", [] ],
+    [ "esp:D34", "soil:SIG", "orange", [] ],
+    [ "esp:3V3", "water:VCC", "red", [] ],
+    [ "esp:GND.2", "water:GND", "black", [] ],
+    [ "esp:D35", "water:SIG", "blue", [] ],
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ]
+  ],
+  "serialMonitor": { "display": "always", "newline": "lf", "convertEol": true },
+  "dependencies": {}
+}
