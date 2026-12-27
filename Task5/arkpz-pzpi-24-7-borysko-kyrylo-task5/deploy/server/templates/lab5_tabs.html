@@ -1,0 +1,5 @@
+<nav class="lab5-tabs" aria-label="Розділи оглядів">
+{% for key, label in tabs.items() %}
+  <a href="{{ links[key] }}"{% if tab == key %} aria-current="page" class="active"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>

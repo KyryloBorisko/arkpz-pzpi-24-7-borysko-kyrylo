@@ -1,0 +1,100 @@
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME:-pasture-lab5}-app
+  build:
+    context: ../../..
+    dockerfile: Task5/arkpz-pzpi-24-7-borysko-kyrylo-task5/deploy/Dockerfile
+  environment:
+    PHOTO_STORAGE_ROOT: /srv/pasture/photos
+    OPS_ROOT: /srv/pasture/ops
+    ALLOW_INSECURE_HTTP: '1'
+    LLM_PROVIDER: disabled
+    LLM_ALLOW_EXTERNAL: '0'
+  secrets: [db_password, api_key]
+  volumes:
+    - photos:/srv/pasture/photos
+    - ops:/srv/pasture/ops
+
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: pasture_bootstrap
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
+      POSTGRES_DB: pasture_lab3
+    secrets: [db_admin, db_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-pasture.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U pasture_app -d pasture_lab3"]
+      interval: 2s
+      timeout: 3s
+      retries: 35
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    command: [migrate]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - photos:/srv/pasture/photos
+      - ops:/srv/pasture/ops
+      - tls:/srv/tls
+  web:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${PASTURE_HTTP_PORT:-8085}:8080"
+      - "127.0.0.1:${PASTURE_HTTPS_PORT:-8445}:8443"
+    healthcheck:
+      test: [CMD, python, -m, lab5_deploy, health]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+    restart: unless-stopped
+  gateway:
+    image: nginx:1.28-alpine
+    network_mode: service:web
+    depends_on:
+      web:
+        condition: service_healthy
+        restart: true
+    volumes:
+      - ./gateway.conf:/etc/nginx/conf.d/default.conf:ro
+      - tls:/srv/tls:ro
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/_ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  demo:
+    <<: *app
+    profiles: [demo]
+    command: [demo]
+    secrets: [db_password, api_key, demo_operator, demo_admin, demo_worker]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  photos:
+  ops:
+  tls:
+secrets:
+  db_admin:
+    file: ${PASTURE_SECRETS_DIR:?Запустіть scripts/start.ps1}/db_admin
+  db_password:
+    file: ${PASTURE_SECRETS_DIR:?Запустіть scripts/start.ps1}/db_password
+  api_key:
+    file: ${PASTURE_SECRETS_DIR:?Запустіть scripts/start.ps1}/api_key
+  demo_operator:
+    file: ${PASTURE_SECRETS_DIR:?Запустіть scripts/start.ps1}/demo_operator
+  demo_admin:
+    file: ${PASTURE_SECRETS_DIR:?Запустіть scripts/start.ps1}/demo_admin
+  demo_worker:
+    file: ${PASTURE_SECRETS_DIR:?Запустіть scripts/start.ps1}/demo_worker

@@ -1,0 +1,92 @@
+{% extends 'layout.html' %}
+{% block title %}{{ tabs[tab] }} — Pasture Monitor{% endblock %}
+{% block assets %}<link rel="stylesheet" href="/inspections?asset=styles">{% endblock %}
+{% macro target_select(selected='', stations_allowed=false, required=true) %}
+<select name="target"{% if required %} required{% endif %}>
+<option value="">{{ 'Оберіть об’єкт' if required else 'Усі об’єкти' }}</option>
+<optgroup label="Пасовища">{% for row in pastures %}{% set value='pasture:' ~ row.id %}<option value="{{ value }}"{% if selected==value %} selected{% endif %}>{{ row.name }}</option>{% endfor %}</optgroup>
+<optgroup label="Поїлки">{% for row in water %}{% set value='water:' ~ row.id ~ ':' ~ row.pasture_id %}<option value="{{ value }}"{% if selected==value %} selected{% endif %}>{{ row.name }} · {{ names.get(row.pasture_id,'—') }}</option>{% endfor %}</optgroup>
+{% if stations_allowed %}<optgroup label="Станції">{% for row in stations %}<option value="station:{{ row.id }}">{{ row.name }}</option>{% endfor %}</optgroup>{% endif %}
+</select>
+{% endmacro %}
+{% macro secure(record=none) %}
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<input type="hidden" name="farm_id" value="{{ farm.id }}">
+{% if record %}<input type="hidden" name="record_id" value="{{ record.id }}"><input type="hidden" name="expected_version" value="{{ record.version }}">
+{% else %}<input type="hidden" name="id" value="{{ fresh_id }}">{% endif %}
+{% endmacro %}
+{% block content %}
+<header class="page-header"><div><h1>Огляди</h1><p class="muted">{{ farm.name }}</p></div></header>
+{% include 'lab5_tabs.html' %}
+{% if form %}
+<section class="panel form-panel lab5-field-form">
+<h2>{{ 'Новий огляд' if tab=='completed' else 'Нова проблема' }}</h2>
+<form action="/farm-actions/{{ 'inspection-create' if tab=='completed' else 'issue-create' }}" method="post">
+{{ secure() }}
+<label>Об’єкт {{ target_select(stations_allowed=tab=='issues') }}</label>
+{% if tab=='completed' %}
+<label>Дата й час огляду (UTC) <input name="occurred_at" type="datetime-local" value="{{ utc_now }}" required></label>
+<label>Результат <select name="result" required>
+{% for code, label in choices.result.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+<label>Коментар <textarea name="comment" maxlength="4000" rows="4"></textarea></label>
+<fieldset><legend>Координати, за наявності</legend><div class="lab5-inline">
+<label>Широта <input name="latitude" type="number" step="0.000001" min="-90" max="90"></label>
+<label>Довгота <input name="longitude" type="number" step="0.000001" min="-180" max="180"></label></div></fieldset>
+{% else %}
+<label>Назва проблеми <input name="title" maxlength="200" required></label>
+<label>Дата й час виявлення (UTC) <input name="opened_at" type="datetime-local" value="{{ utc_now }}" required></label>
+<label>Опис <textarea name="description" maxlength="8000" rows="4"></textarea></label>
+{% endif %}
+<button class="button primary" type="submit">Зберегти</button> <a class="button" href="{{ links[tab] }}">Скасувати</a>
+</form>
+</section>
+{% elif tab=='completed' %}
+<section class="panel form-panel">
+<form action="/inspections" method="get" class="lab5-inline" aria-label="Фільтри виконаних оглядів">
+<input type="hidden" name="farm_id" value="{{ farm.id }}"><input type="hidden" name="tab" value="completed">
+<label>Об’єкт {{ target_select(filters.target, required=false) }}</label>
+<label>Результат <select name="result"><option value="">Усі результати</option>
+{% for code, label in choices.result.items() %}<option value="{{ code }}"{% if filters.result==code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<button class="button" type="submit">Застосувати</button><a class="button" href="{{ links.completed }}">Скинути</a>
+<a class="button primary" href="{{ new_url }}">Новий огляд</a>
+</form></section>
+{% for row, author in completed_rows %}
+<article class="panel form-panel lab5-record" aria-label="Виконаний огляд">
+<h2>{{ names.get(row.water_point_id or row.pasture_id,'Об’єкт недоступний') }}</h2>
+<p class="muted"><time datetime="{{ row.occurred_at.isoformat() }}">{{ row.occurred_at|localtime }}</time> · {{ author or 'Учасник господарства' }}</p>
+<p><strong>{{ choices.result[row.result] }}</strong></p>
+<p class="lab5-comment">{{ row.comment or 'Без коментаря' }}</p>
+<details><summary>Подробиці й фотографії ({{ photos.get(row.id, [])|length }})</summary>
+{% if row.latitude is not none and row.longitude is not none %}<p>Широта {{ row.latitude }} · Довгота {{ row.longitude }}</p>
+{% else %}<p class="muted">Координати не вказано.</p>{% endif %}
+<div class="lab5-photos">
+{% for photo in photos.get(row.id, []) %}<a href="{{ photo }}"><img src="{{ photo }}" alt="Фото огляду {{ loop.index }}" loading="lazy"></a>
+{% else %}<p class="muted">Доступних фотографій немає.</p>{% endfor %}
+</div></details></article>
+{% else %}<p class="panel form-panel">Оглядів за вибраними умовами немає.</p>{% endfor %}
+{% else %}
+<section class="panel form-panel"><a href="{{ new_url }}" class="button primary">Нова проблема</a></section>
+{% for row in issues %}
+<article class="panel form-panel lab5-record">
+<h2>{{ row.title }}</h2>
+<p class="muted">{{ names.get(row.water_point_id or row.pasture_id or row.station_id,'Об’єкт недоступний') }} · <time datetime="{{ row.opened_at.isoformat() }}">{{ row.opened_at|localtime }}</time></p>
+<p><strong>{{ choices.status[row.status] }}</strong></p><p class="lab5-comment">{{ row.description or 'Без опису' }}</p>
+<details><summary>Історія станів</summary><ol>
+{% for event in history.get(row.id, []) %}<li><time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at|localtime }}</time> ·
+{% if event.event_kind=='created' %}Зареєстровано{% elif event.event_kind=='commented' %}Додано примітку{% else %}{{ choices.status.get(event.old_status,'—') }} → {{ choices.status.get(event.new_status,'—') }}{% endif %}
+{% if event.note %}<p class="lab5-comment">{{ event.note }}</p>{% endif %}</li>{% else %}<li>Подій поки немає.</li>{% endfor %}
+</ol></details>
+<form action="/farm-actions/issue-update" method="post" class="lab5-inline">
+{{ secure(row) }}
+<label>Новий стан <select name="status" required><option value="">Оберіть стан</option>
+{% for value in transitions[row.status] %}<option value="{{ value }}">{{ choices.status[value] }}</option>{% endfor %}</select></label>
+<label>Пояснення <input name="note" maxlength="4000"></label>
+<button class="button" type="submit">Змінити стан</button>
+</form></article>
+{% else %}<p class="panel form-panel">Проблем ще немає.</p>{% endfor %}
+{% endif %}
+{% if previous or following %}<nav class="lab5-pagination" aria-label="Сторінки">
+{% if previous %}<a class="button" href="{{ previous }}">Попередня</a>{% endif %}
+{% if following %}<a class="button" href="{{ following }}">Наступна</a>{% endif %}
+</nav>{% endif %}
+{% endblock %}

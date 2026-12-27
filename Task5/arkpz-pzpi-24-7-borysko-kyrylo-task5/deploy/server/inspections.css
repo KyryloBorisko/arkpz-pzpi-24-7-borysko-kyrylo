@@ -1,0 +1,11 @@
+.lab5-tabs, .lab5-inline, .lab5-pagination { display:flex; flex-wrap:wrap; align-items:end; gap:.65rem; margin-block:0 1rem; }
+.lab5-tabs { align-items:stretch; border-bottom:1px solid #e1e6e0; }
+.lab5-tabs a { color:#285943; padding:.65rem .8rem; text-decoration:none; }
+.lab5-tabs a.active { background:#e7f0e9; box-shadow:inset 0 -2px #285943; font-weight:600; }
+.lab5-record { margin-block:1rem; overflow-wrap:anywhere; }
+.lab5-record h2 { margin-block:0 .4rem; }
+.lab5-comment { white-space:pre-wrap; }
+.lab5-field-form { max-width:42rem; }
+.lab5-inline { margin-top:.75rem; }
+.lab5-photos { display:flex; flex-wrap:wrap; gap:.6rem; }
+.lab5-photos img { width:min(14rem, 100%); height:9rem; object-fit:contain; background:#f7f8f5; border-radius:6px; }
